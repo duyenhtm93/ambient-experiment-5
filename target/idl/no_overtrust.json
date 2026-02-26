@@ -1,0 +1,430 @@
+{
+  "address": "BZXMc91P5F1z9pqeGAWYR1dAEgyaMxPupGAqJrr2AoEG",
+  "metadata": {
+    "name": "no_overtrust",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Web3 Experiment #5 — A contract that does not over-trust AI"
+  },
+  "instructions": [
+    {
+      "name": "confirm_proposal",
+      "docs": [
+        "Human guardian reviews the oracle consensus and confirms.",
+        "Only callable when status == Finalized (consensus reached).",
+        "This is Gate 3 — the AI cannot call this."
+      ],
+      "discriminator": [
+        72,
+        149,
+        211,
+        195,
+        218,
+        153,
+        222,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "proposal",
+          "writable": true
+        },
+        {
+          "name": "guardian",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "execute_proposal",
+      "docs": [
+        "Execute the position change after human confirmation + challenge window.",
+        "The challenge window allows any participant to observe and challenge",
+        "before funds or positions are committed."
+      ],
+      "discriminator": [
+        186,
+        60,
+        116,
+        133,
+        108,
+        128,
+        111,
+        28
+      ],
+      "accounts": [
+        {
+          "name": "proposal",
+          "writable": true
+        },
+        {
+          "name": "signer",
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "proposal",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "guardian",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "submit_recommendation",
+      "docs": [
+        "Called by AI oracle to submit a tick-range recommendation.",
+        "AI stops here — it cannot confirm or execute.",
+        "Low-confidence submissions are rejected on-chain."
+      ],
+      "discriminator": [
+        73,
+        223,
+        131,
+        89,
+        242,
+        51,
+        34,
+        97
+      ],
+      "accounts": [
+        {
+          "name": "proposal",
+          "writable": true
+        },
+        {
+          "name": "oracle",
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "tick_lower",
+          "type": "i32"
+        },
+        {
+          "name": "tick_upper",
+          "type": "i32"
+        },
+        {
+          "name": "confidence_bps",
+          "type": "u16"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Proposal",
+      "discriminator": [
+        26,
+        94,
+        189,
+        187,
+        116,
+        136,
+        53,
+        33
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ConsensusReached",
+      "discriminator": [
+        240,
+        211,
+        75,
+        133,
+        165,
+        96,
+        113,
+        26
+      ]
+    },
+    {
+      "name": "ProposalConfirmed",
+      "discriminator": [
+        132,
+        172,
+        124,
+        241,
+        104,
+        88,
+        132,
+        213
+      ]
+    },
+    {
+      "name": "ProposalExecuted",
+      "discriminator": [
+        92,
+        213,
+        189,
+        201,
+        101,
+        83,
+        111,
+        83
+      ]
+    },
+    {
+      "name": "RecommendationSubmitted",
+      "discriminator": [
+        213,
+        152,
+        196,
+        49,
+        106,
+        32,
+        132,
+        66
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "InvalidStatus",
+      "msg": "Invalid status for this instruction"
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorized",
+      "msg": "Unauthorized signer"
+    },
+    {
+      "code": 6002,
+      "name": "LowConfidence",
+      "msg": "Confidence below minimum threshold (7000 bps = 70%)"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidRange",
+      "msg": "tick_lower must be less than tick_upper"
+    },
+    {
+      "code": 6004,
+      "name": "RangeTooNarrow",
+      "msg": "Tick range too narrow (minimum 60 ticks)"
+    },
+    {
+      "code": 6005,
+      "name": "DuplicateOracle",
+      "msg": "This oracle has already voted on this proposal"
+    },
+    {
+      "code": 6006,
+      "name": "TooManyVotes",
+      "msg": "Maximum oracle votes already received"
+    },
+    {
+      "code": 6007,
+      "name": "ChallengeWindowOpen",
+      "msg": "Challenge window still open (~150 slots)"
+    }
+  ],
+  "types": [
+    {
+      "name": "ConsensusReached",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OracleVote",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "type": "i32"
+          },
+          {
+            "name": "confidence_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Proposal",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_count",
+            "type": "u8"
+          },
+          {
+            "name": "vote_a",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "OracleVote"
+                }
+              }
+            }
+          },
+          {
+            "name": "vote_b",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "OracleVote"
+                }
+              }
+            }
+          },
+          {
+            "name": "consensus_tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "consensus_tick_upper",
+            "type": "i32"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "ProposalStatus"
+              }
+            }
+          },
+          {
+            "name": "finalized_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProposalConfirmed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "guardian",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProposalExecuted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "type": "i32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProposalStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Voting"
+          },
+          {
+            "name": "Finalized"
+          },
+          {
+            "name": "Confirmed"
+          },
+          {
+            "name": "Executed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RecommendationSubmitted",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "tick_lower",
+            "type": "i32"
+          },
+          {
+            "name": "tick_upper",
+            "type": "i32"
+          },
+          {
+            "name": "confidence_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    }
+  ]
+}

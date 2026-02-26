@@ -1,0 +1,26 @@
+# Anchor / Solana build artifacts
+.anchor/
+target/*
+!target/idl
+!target/types
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Rust
+**/*.rs.bk
+
+# Keypairs / secrets — never commit these
+*.json.keypair
+id.json
+deploy-keypair.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

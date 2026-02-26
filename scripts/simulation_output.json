@@ -1,0 +1,16 @@
+{
+  "proposal_id": 0,
+  "oracle_votes": 3,
+  "consensus": true,
+  "final_range": [
+    -117,
+    117
+  ],
+  "confirmed_by": "human-guardian",
+  "executed": true,
+  "gates": {
+    "gate_1_confidence_floor": "70%",
+    "gate_2_required_votes": 2,
+    "gate_3_time_lock_seconds": 5
+  }
+}
